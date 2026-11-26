@@ -1,0 +1,18 @@
+{
+  "name": "verse",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A quiet place to read one poem a day — with accounts, profiles and community poems.",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "express": "^4.21.2"
+  }
+}

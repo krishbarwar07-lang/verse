@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>verse</title>
+  <meta name="description" content="A quiet place to read one poem a day — and share your own.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+Devanagari:wght@400;500&family=Noto+Serif+Bengali:wght@400;500&family=Noto+Naskh+Arabic:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#/today" aria-label="verse — home">
+<pre aria-hidden="true">  .  *   ~ v e r s e ~   *  .</pre>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#/today"   data-tab="today">[ today ]</a>
+      <a href="#/explore" data-tab="explore">[ explore ]</a>
+      <a href="#/read"    data-tab="read">[ read ]</a>
+      <a href="#/write"   data-tab="write">[ write ]</a>
+      <span id="account" class="account"></span>
+    </nav>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="foot">
+    <pre aria-hidden="true">· · ~ * ~ · ·</pre>
+    <p>classic poems are public domain · translations marked “verse” are this app's own · community poems belong to their authors</p>
+  </footer>
+
+  <script src="shared.js"></script>
+  <script src="poems.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
