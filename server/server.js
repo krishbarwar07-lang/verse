@@ -25,6 +25,10 @@ const app = express();
 app.disable('x-powered-by');
 if (isProd) app.set('trust proxy', 1);   // hosts like Railway/Fly sit behind a proxy; needed for req.ip and secure cookies
 
+// Sites allowed to show verse inside a frame. Hugging Face Spaces embeds the app on
+// huggingface.co; everyone else is refused (stops "clickjacking" pages).
+const FRAME_ANCESTORS = ["'self'", 'https://huggingface.co'];
+
 // Security headers: only load scripts from our own site, fonts from Google Fonts.
 app.use((_req, res, next) => {
   res.set({
@@ -35,13 +39,12 @@ app.use((_req, res, next) => {
       "font-src https://fonts.gstatic.com",
       "img-src 'self' data:",
       "connect-src 'self'",
-      "frame-ancestors 'none'",
+      `frame-ancestors ${FRAME_ANCESTORS.join(' ')}`,
       "base-uri 'none'",
       "form-action 'self'"
     ].join('; '),
     'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'same-origin',
-    'X-Frame-Options': 'DENY'
+    'Referrer-Policy': 'same-origin'
   });
   next();
 });

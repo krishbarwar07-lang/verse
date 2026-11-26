@@ -87,9 +87,10 @@ Every database call is **async**, because with Turso each query is a network rou
 - For non-English poems, use the title form `"<original> (<English>)"`. `splitTitle()` shows the English part as a subtitle.
 - **Never rename a poem `id`.** Ratings in the database reference it.
 
-## Hosting (free: Render + Turso)
+## Hosting (free, no card: Hugging Face Spaces + Turso)
 
-- **App:** a Render free web service, built from GitHub. Build command `npm install`, start command `npm start`. Every push to the main branch redeploys. Free instances sleep after 15 minutes idle, and the first request after that takes about a minute.
-- **Data:** a Turso free database. Render's disk is wiped on every restart, so data must **never** depend on a local file in production.
-- **Render env vars:** `NODE_ENV=production`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `ADMIN_USERNAME`. The Turso token is a secret: keep it in Render's env settings, never in the repo.
-- **Alternative:** a host with a persistent disk (a VPS, Railway or Fly with a volume) can skip Turso and set `DATA_DIR` to the volume instead.
+- **App:** a Hugging Face **Docker Space**. HF reads the YAML header in `README.md` (`sdk: docker`, `app_port: 7860`) and builds the `Dockerfile` (node:22-slim, `npm ci --omit=dev`, `NODE_ENV=production`, `PORT=7860`, runs as user `node`). Every `git push` to the Space's repo rebuilds it. Free Spaces sleep when unused and take a moment to wake.
+- **Data:** a Turso free database. The container's disk is wiped on restart, so production data must **never** depend on a local file. `db.js` warns at startup if `NODE_ENV=production` and `TURSO_DATABASE_URL` is missing.
+- **Space settings → Variables and secrets:** `TURSO_DATABASE_URL` (variable), `TURSO_AUTH_TOKEN` (**secret**), `ADMIN_USERNAME` (variable). Never commit the token.
+- **Running inside a frame:** HF shows the app in an iframe on huggingface.co. That's why the CSP allows `frame-ancestors 'self' https://huggingface.co` (in `server.js`), and why production session cookies are `SameSite=None; Secure; Partitioned` (`COOKIE_OPTS` in `auth.js`). Cross-site forgery is still blocked by the JSON-only + Origin checks in `api.js`. The direct URL `https://<user>-verse.hf.space` also works and is the best link to share.
+- **Other hosts:** Render works the same way (build `npm install`, start `npm start`, same env vars plus `NODE_ENV=production`). A host with a persistent disk can skip Turso and point `DATA_DIR` at the volume.

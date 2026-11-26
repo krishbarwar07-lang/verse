@@ -18,6 +18,14 @@ const COOKIE = 'verse_session';
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;   // 30 days
 const isProd = process.env.NODE_ENV === 'production';
 
+// In production the app may be shown inside a frame on another site (Hugging Face
+// embeds Spaces in an iframe on huggingface.co). Cookies inside a frame need
+// SameSite=None + Secure, and Partitioned keeps them scoped to that embedding.
+// Cross-site forgery is still blocked by the JSON-only + Origin checks in api.js.
+const COOKIE_OPTS = isProd
+  ? { httpOnly: true, secure: true, sameSite: 'none', partitioned: true, path: '/' }
+  : { httpOnly: true, secure: false, sameSite: 'lax', path: '/' };
+
 /* ── passwords ───────────────────────────────────────────── */
 async function hashPassword(password) {
   const salt = crypto.randomBytes(16);
@@ -58,13 +66,13 @@ async function startSession(res, userId) {
   const now = Date.now();
   await db.run('INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)',
     [sha256(token), userId, now, now + SESSION_MS]);
-  res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: isProd, maxAge: SESSION_MS, path: '/' });
+  res.cookie(COOKIE, token, { ...COOKIE_OPTS, maxAge: SESSION_MS });
 }
 
 async function endSession(req, res) {
   const token = parseCookies(req.headers.cookie)[COOKIE];
   if (token) await db.run('DELETE FROM sessions WHERE token_hash = ?', [sha256(token)]);
-  res.clearCookie(COOKIE, { httpOnly: true, sameSite: 'lax', secure: isProd, path: '/' });
+  res.clearCookie(COOKIE, COOKIE_OPTS);
 }
 
 /** Middleware: sets req.user if the request carries a valid session cookie. */

@@ -21,6 +21,11 @@ let url;
 if (remoteUrl) {
   url = remoteUrl;
 } else {
+  if (process.env.NODE_ENV === 'production') {
+    console.warn('WARNING: TURSO_DATABASE_URL is not set — using a local database file. ' +
+      'On hosts like Hugging Face or Render that file is wiped on restart, so accounts and poems will be lost. ' +
+      'Add TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in the host settings.');
+  }
   fs.mkdirSync(DATA_DIR, { recursive: true });
   url = 'file:' + path.join(DATA_DIR, 'verse.db').replace(/\\/g, '/');
 }
