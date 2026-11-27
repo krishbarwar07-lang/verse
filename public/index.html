@@ -15,10 +15,7 @@
 <body>
   <header class="top">
     <a class="brand" href="#/today" aria-label="verse — home">
-<pre class="brand-wide" aria-hidden="true">  .  *   ~ v e r s e ~   *  .</pre>
-<pre class="brand-tall" aria-hidden="true">  .    *    .
-~ v e r s e ~
-  *    .    *</pre>
+<pre aria-hidden="true">  .  *   ~ v e r s e ~   *  .</pre>
     </a>
     <nav class="tabs" aria-label="Sections">
       <a href="#/today"   data-tab="today">[ today ]</a>
@@ -29,6 +26,12 @@
       <span id="account" class="account"></span>
     </nav>
   </header>
+
+  <!-- wide screens: the logo sits centered above the page, the sidebar holds only the menu -->
+  <a class="masthead" href="#/today" aria-label="verse — home">
+<pre aria-hidden="true">.   *   ~ v e r s e ~   *   .</pre>
+<pre class="masthead-rule" aria-hidden="true">· · · · · · · · · · · · · · ·</pre>
+  </a>
 
   <main id="view" tabindex="-1"></main>
 

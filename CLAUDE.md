@@ -65,7 +65,7 @@ Every database call is **async**, because with Turso each query is a network rou
 ## Frontend architecture
 
 - **Hash routes:** `#/today`, `#/explore/<theme|poet|community>[/<key>]`, `#/people`, `#/poem/<id>`, `#/read`, `#/write`, `#/edit/<id>`, `#/login`, `#/signup`, `#/profile/<username>`.
-- **Layout:** at ≥ 900px the header becomes a sticky left column (`.brand-tall` logo, vertical tabs, account link at the bottom); below that it is the original top bar (`.brand-wide`). Both are in `style.css` under "left column".
+- **Layout:** at ≥ 900px the header becomes a sticky left column holding only the menu (account link at the bottom), and `.masthead` shows the logo centered above the page. Below that, `.masthead` is hidden and the header is the original top bar with the logo. See "left column" in `style.css`.
 - **Rendering:** `render()` rebuilds `#view` on every hash change. A view may return a Promise, as `viewProfile` does; `renderSeq` drops stale results.
 - **All DOM goes through `h()`**, which uses `textContent`. Never use `innerHTML`: community poems are untrusted user input. The CSP also forbids inline scripts and styles, so `style="…"` attributes won't work and need a CSS class instead.
 - **Guest vs signed in:**

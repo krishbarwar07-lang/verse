@@ -256,18 +256,18 @@ h1, h2, h3 { font-weight: 500; margin: 0; }
 .account a { color: var(--accent); }
 .account a.active { text-decoration: underline dotted; text-underline-offset: 4px; }
 
-/* ─── left column (wide screens) ─────────────────────── */
-.brand-tall { display: none; }
+/* ─── left column + centered masthead (wide screens) ─── */
+.masthead { display: none; }
 
 @media (min-width: 900px) {
   body {
     display: grid;
     grid-template-columns: 220px minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
+    grid-template-rows: auto 1fr auto;
   }
   .top {
     grid-column: 1;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
     position: sticky;
     top: 0;
     align-self: start;
@@ -280,11 +280,22 @@ h1, h2, h3 { font-weight: 500; margin: 0; }
     gap: 36px;
     max-width: none;
     margin: 0;
-    padding: 36px 20px 24px 28px;
+    padding: 42px 20px 24px 28px;
     border-right: 1px dashed var(--line);
   }
-  .brand-wide { display: none; }
-  .brand-tall { display: block; line-height: 1.35; }
+  .top .brand { display: none; }
+
+  .masthead {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    text-align: center;
+    padding: 40px 16px 0;
+  }
+  .masthead pre { font-size: 17px; letter-spacing: .04em; color: var(--fg); }
+  .masthead .masthead-rule { font-size: 12px; color: var(--faint); margin-top: 6px; letter-spacing: .02em; }
+  .masthead:hover pre:first-child, .masthead:focus-visible pre:first-child { color: var(--accent); }
 
   .tabs { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 10px; font-size: 14px; }
   .tabs a { padding-left: 2ch; }
@@ -293,8 +304,8 @@ h1, h2, h3 { font-weight: 500; margin: 0; }
   .account { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); width: 100%; }
   .account a { padding-left: 2ch; }
 
-  main { grid-column: 2; grid-row: 1; padding-top: 36px; }
-  .foot { grid-column: 2; grid-row: 2; }
+  main { grid-column: 2; grid-row: 2; padding-top: 20px; }
+  .foot { grid-column: 2; grid-row: 3; }
 }
 
 /* ─── forms ──────────────────────────────────────────── */
