@@ -859,7 +859,7 @@
     return [
       art(CROWD),
       h('h1', { class: 'page-title' }, 'people'),
-      h('p', { class: 'page-sub' }, `${plural(users.length, 'reader')} on verse. tap a name to see what they’ve read and written.`),
+      h('p', { class: 'page-sub' }, `${plural(users.length, 'reader')} on verse.`),
       h('div', { class: 'controls' },
         controlGroup('sort', 'people', [['newest', 'newest'], ['read', 'most read'], ['poems', 'most poems']], () => render())),
       users.length
