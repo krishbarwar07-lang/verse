@@ -56,7 +56,7 @@ Every database call is **async**, because with Turso each query is a network rou
   - `PUT /api/reads/:poemId`: send `{}` to mark read, or `{rating: 1–5 | null}` to set a rating.
   - `POST /api/me/import`: merges guest localStorage history after sign-in.
 - **Community poems:** `GET/POST /api/poems`, `PUT/DELETE /api/poems/:id`. Only the author can change a poem; the admin can also delete one.
-- **Profiles:** `GET /api/users/:username` returns the public profile.
+- **Profiles:** `GET /api/users` lists every reader (username, joinedAt, read/rated/written counts), newest first. `GET /api/users/:username` returns one public profile.
 - **Safeguards:**
   - Writes must be JSON, and a foreign `Origin` header is rejected.
   - Login and signup are limited to 10 per minute per IP. Each user can post at most 20 poems per hour.
@@ -64,7 +64,8 @@ Every database call is **async**, because with Turso each query is a network rou
 
 ## Frontend architecture
 
-- **Hash routes:** `#/today`, `#/explore/<theme|poet|community>[/<key>]`, `#/poem/<id>`, `#/read`, `#/write`, `#/edit/<id>`, `#/login`, `#/signup`, `#/profile/<username>`.
+- **Hash routes:** `#/today`, `#/explore/<theme|poet|community>[/<key>]`, `#/people`, `#/poem/<id>`, `#/read`, `#/write`, `#/edit/<id>`, `#/login`, `#/signup`, `#/profile/<username>`.
+- **Layout:** at ≥ 900px the header becomes a sticky left column (`.brand-tall` logo, vertical tabs, account link at the bottom); below that it is the original top bar (`.brand-wide`). Both are in `style.css` under "left column".
 - **Rendering:** `render()` rebuilds `#view` on every hash change. A view may return a Promise, as `viewProfile` does; `renderSeq` drops stale results.
 - **All DOM goes through `h()`**, which uses `textContent`. Never use `innerHTML`: community poems are untrusted user input. The CSP also forbids inline scripts and styles, so `style="…"` attributes won't work and need a CSS class instead.
 - **Guest vs signed in:**
@@ -87,10 +88,10 @@ Every database call is **async**, because with Turso each query is a network rou
 - For non-English poems, use the title form `"<original> (<English>)"`. `splitTitle()` shows the English part as a subtitle.
 - **Never rename a poem `id`.** Ratings in the database reference it.
 
-## Hosting (free, no card: Hugging Face Spaces + Turso)
+## Hosting (live: Azure App Service + Turso)
 
-- **App:** a Hugging Face **Docker Space**. HF reads the YAML header in `README.md` (`sdk: docker`, `app_port: 7860`) and builds the `Dockerfile` (node:22-slim, `npm ci --omit=dev`, `NODE_ENV=production`, `PORT=7860`, runs as user `node`). Every `git push` to the Space's repo rebuilds it. Free Spaces sleep when unused and take a moment to wake.
-- **Data:** a Turso free database. The container's disk is wiped on restart, so production data must **never** depend on a local file. `db.js` warns at startup if `NODE_ENV=production` and `TURSO_DATABASE_URL` is missing.
-- **Space settings → Variables and secrets:** `TURSO_DATABASE_URL` (variable), `TURSO_AUTH_TOKEN` (**secret**), `ADMIN_USERNAME` (variable). Never commit the token.
-- **Running inside a frame:** HF shows the app in an iframe on huggingface.co. That's why the CSP allows `frame-ancestors 'self' https://huggingface.co` (in `server.js`), and why production session cookies are `SameSite=None; Secure; Partitioned` (`COOKIE_OPTS` in `auth.js`). Cross-site forgery is still blocked by the JSON-only + Origin checks in `api.js`. The direct URL `https://<user>-verse.hf.space` also works and is the best link to share.
-- **Other hosts:** Render works the same way (build `npm install`, start `npm start`, same env vars plus `NODE_ENV=production`). A host with a persistent disk can skip Turso and point `DATA_DIR` at the volume.
+- **App:** https://verse.azurewebsites.net. It runs on Azure App Service (Linux) with Node 24 LTS: resource group `verse-rg`, B1 plan `verse-plan` in `indiasouthcentral`, web app `verse`, with Always On and HTTPS only. It is paid from Azure for Students credit. That subscription only allows indonesiacentral, eastasia, polandcentral, indiasouthcentral and uaenorth.
+- **Deploy:** commit, then `git archive -o <tmp>/verse.zip HEAD` and `az webapp deploy -g verse-rg -n verse --src-path <tmp>/verse.zip --type zip`. `SCM_DO_BUILD_DURING_DEPLOYMENT=true` makes Azure run `npm install` on Linux. Never upload a Windows `node_modules`, because @libsql ships platform-specific binaries.
+- **App settings:** `NODE_ENV=production`, `ADMIN_USERNAME=Warden`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` (secret: never commit it or paste it in chat), `DATA_DIR=/home/data` (only used if Turso is unset).
+- **Data:** a Turso database in `aws-ap-southeast-1`. `db.js` warns at startup if `NODE_ENV=production` and `TURSO_DATABASE_URL` is missing. The startup log (`az webapp log download`) prints which database is in use.
+- **Leftovers from Hugging Face Spaces:** the `Dockerfile`, the YAML header in `README.md`, the CSP `frame-ancestors https://huggingface.co` (in `server.js`) and the `SameSite=None; Secure; Partitioned` cookies (`COOKIE_OPTS` in `auth.js`) are still there. They're harmless on Azure.

@@ -42,6 +42,7 @@ window.VerseAPI = (() => {
     createPoem:  (poem)                        => call('POST', '/poems', poem),
     updatePoem:  (id, poem)                    => call('PUT', `/poems/${enc(id)}`, poem),
     deletePoem:  (id)                          => call('DELETE', `/poems/${enc(id)}`),
+    users:       ()                            => call('GET', '/users'),
     profile:     (username)                    => call('GET', `/users/${enc(username)}`)
   };
 })();

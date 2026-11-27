@@ -43,7 +43,7 @@
     user: null,         // { username, joinedAt, favThemes, isAdmin } when signed in
     read: {},           // { [poemId]: { readAt, rating|null } } — from the server when signed in, else localStorage
     potd: null,         // { date, poemId }
-    prefs: Object.assign({ mode: 'both', lang: 'all', explore: 'theme', sort: 'recent' }, load(KEYS.prefs, {}))
+    prefs: Object.assign({ mode: 'both', lang: 'all', explore: 'theme', sort: 'recent', people: 'newest' }, load(KEYS.prefs, {}))
   };
 
   // today's pick is remembered per account, so two people on one computer get their own
@@ -437,6 +437,12 @@
       \'-' .--"--""-"-'
        '--'
 `;
+  const CROWD = String.raw`
+      o       o   .   o       o
+     /|\  *  /|\     /|\  .  /|\
+     / \     / \  ·  / \     / \
+   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+`;
   const READER = String.raw`
         .-"""-.
        / .===. \
@@ -829,6 +835,47 @@
     ];
   }
 
+  /* everyone who has signed up */
+  async function viewPeople() {
+    if (!state.online) return [art(CROWD), empty('the server isn’t reachable right now, so readers can’t load.')];
+    let users;
+    try {
+      ({ users } = await API.users());
+    } catch (err) {
+      return [art(CROWD), empty(err.message)];
+    }
+
+    const sorts = {
+      newest: (x, y) => y.joinedAt - x.joinedAt,
+      read:   (x, y) => y.read - x.read || y.joinedAt - x.joinedAt,
+      poems:  (x, y) => y.written - x.written || y.read - x.read
+    };
+    if (!sorts[state.prefs.people]) state.prefs.people = 'newest';
+    users.sort(sorts[state.prefs.people]);
+
+    const me = state.user?.username;
+    const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+    return [
+      art(CROWD),
+      h('h1', { class: 'page-title' }, 'people'),
+      h('p', { class: 'page-sub' }, `${plural(users.length, 'reader')} on verse. tap a name to see what they’ve read and written.`),
+      h('div', { class: 'controls' },
+        controlGroup('sort', 'people', [['newest', 'newest'], ['read', 'most read'], ['poems', 'most poems']], () => render())),
+      users.length
+        ? h('ul', { class: 'rows people' }, users.map(u => h('li', null,
+            h('a', { class: 'row', href: `#/profile/${enc(u.username)}` },
+              h('span', { class: 'name' },
+                `@${u.username}`,
+                u.username === me ? h('span', { class: 'tag' }, 'you') : null,
+                h('span', { class: 'poet-line' }, `joined ${prettyDate(u.joinedAt)}`)),
+              h('span', { class: 'leader', 'aria-hidden': 'true' }),
+              h('span', { class: 'count' },
+                `${u.read} read · ${u.rated} rated · ${plural(u.written, 'poem')}`)))))
+        : empty('no one has signed up yet — ', h('a', { href: '#/signup', class: 'accent' }, '[be the first]'))
+    ];
+  }
+
   /* ── header account link ──────────────────────────────────────── */
   function renderAccount() {
     const slot = document.getElementById('account');
@@ -858,7 +905,8 @@
       case 'edit':    nodes = viewWrite(rest[0]); tab = 'write'; break;
       case 'login':   nodes = viewAuth('login'); tab = 'login'; break;
       case 'signup':  nodes = viewAuth('signup'); tab = 'login'; break;
-      case 'profile': nodes = viewProfile(rest[0] || ''); tab = state.user && rest[0] === state.user.username ? 'me' : null; break;
+      case 'people':  nodes = viewPeople(); tab = 'people'; break;
+      case 'profile': nodes = viewProfile(rest[0] || ''); tab = state.user && rest[0] === state.user.username ? 'me' : 'people'; break;
       default:        nodes = viewToday(); tab = 'today';
     }
 

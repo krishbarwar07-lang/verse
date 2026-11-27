@@ -291,6 +291,26 @@ router.delete('/poems/:id', auth.requireUser, route(async (req, res) => {
 }));
 
 /* ── public profiles ─────────────────────────────────────── */
+// everyone who has signed up, newest first, with a few counts for the people page
+router.get('/users', route(async (_req, res) => {
+  const rows = await db.all(`
+    SELECT u.username, u.created_at,
+      (SELECT COUNT(*) FROM reads r WHERE r.user_id = u.id)                         AS read_count,
+      (SELECT COUNT(*) FROM reads r WHERE r.user_id = u.id AND r.rating IS NOT NULL) AS rated_count,
+      (SELECT COUNT(*) FROM user_poems p WHERE p.author_id = u.id)                  AS written_count
+    FROM users u
+    ORDER BY u.created_at DESC`);
+  res.json({
+    users: rows.map(r => ({
+      username: r.username,
+      joinedAt: r.created_at,
+      read: Number(r.read_count),
+      rated: Number(r.rated_count),
+      written: Number(r.written_count)
+    }))
+  });
+}));
+
 router.get('/users/:username', route(async (req, res) => {
   const user = await db.get('SELECT * FROM users WHERE username = ?', [String(req.params.username).toLowerCase()]);
   if (!user) return res.status(404).json({ error: 'no reader by that name' });
