@@ -9,7 +9,7 @@
  *   TURSO_DATABASE_URL  hosted database (libsql://…). Without it, a local file is used.
  *   TURSO_AUTH_TOKEN    token for that database — keep it secret, never commit it
  *   DATA_DIR            folder for the local verse.db when not using Turso (default ./data)
- *   NODE_ENV            set to "production" when hosted (secure cookies, trusts the host's proxy, caching)
+ *   NODE_ENV            set to "production" when hosted (secure cookies, trusts the host's proxy)
  *   ADMIN_USERNAME      this account may delete any community poem
  */
 const path = require('node:path');
@@ -50,7 +50,9 @@ app.use((_req, res, next) => {
 });
 
 app.use('/api', express.json({ limit: '128kb' }), api);
-app.use(express.static(PUBLIC, { maxAge: isProd ? '1h' : 0 }));
+// Browsers re-check every file on each load (a cheap 304 when unchanged), so after a
+// deploy nobody ends up with the new index.html paired with an old style.css or app.js.
+app.use(express.static(PUBLIC, { maxAge: 0 }));
 
 // Errors thrown before the API router runs (e.g. invalid JSON in the request body).
 // eslint-disable-next-line no-unused-vars
